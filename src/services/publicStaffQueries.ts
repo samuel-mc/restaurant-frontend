@@ -17,6 +17,7 @@ export type PublicStaffDirectory = {
 
 export async function getPublicActiveStaff(
   tenantSlug: string,
+  extraHeaders: Record<string, string> = {},
 ): Promise<PublicStaffMember[]> {
   const slug = resolveTenantSlug(tenantSlug);
   const query = new URLSearchParams({ tenantSlug: slug });
@@ -24,7 +25,7 @@ export async function getPublicActiveStaff(
   return apiClient.get<PublicStaffMember[]>(
     `${PUBLIC_STAFF_PATH}?${query.toString()}`,
     {
-      headers: { [TENANT_HEADER]: slug },
+      headers: { ...extraHeaders, [TENANT_HEADER]: slug },
       cache: "no-store",
     },
   );
@@ -36,9 +37,10 @@ export async function getPublicActiveStaff(
  */
 export async function getPublicActiveStaffDirectory(
   tenantSlug: string,
+  extraHeaders: Record<string, string> = {},
 ): Promise<PublicStaffDirectory> {
   try {
-    const staff = await getPublicActiveStaff(tenantSlug);
+    const staff = await getPublicActiveStaff(tenantSlug, extraHeaders);
     return { staff: Array.isArray(staff) ? staff : [], loadFailed: false };
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {

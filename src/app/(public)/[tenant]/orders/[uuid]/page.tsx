@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getOrderByUuid } from "@/services/orderService";
+import { getForwardedClientIpHeaders } from "@/lib/forwarded-client-ip";
 import { ApiError } from "@/services/apiClient";
 import { OrderTracker } from "@/components/customer/order-tracker";
 import { OrderUnavailableState } from "@/components/customer/order-unavailable-state";
@@ -46,7 +47,12 @@ async function loadOrder(
   token?: string | null,
 ): Promise<OrderLoadResult> {
   try {
-    const order = await getOrderByUuid(uuid, tenant, token);
+    const order = await getOrderByUuid(
+      uuid,
+      tenant,
+      token,
+      await getForwardedClientIpHeaders(),
+    );
     return { status: "ok", order };
   } catch (error) {
     if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {

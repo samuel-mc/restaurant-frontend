@@ -128,6 +128,8 @@ export async function getOrderByUuid(
   orderUuid: string,
   tenantSlug?: string | null,
   trackingToken?: string | null,
+  /** Solo server-side: cabeceras de `getForwardedClientIpHeaders()`. */
+  extraHeaders: Record<string, string> = {},
 ): Promise<Order> {
   const uuid = orderUuid.trim();
   if (!uuid) {
@@ -146,7 +148,7 @@ export async function getOrderByUuid(
     : `${ORDERS_PATH}/${uuid}`;
 
   const response = await apiClient.get<OrderResponse>(path, {
-    headers: { [TENANT_HEADER]: slug },
+    headers: { ...extraHeaders, [TENANT_HEADER]: slug },
     cache: "no-store",
   });
 

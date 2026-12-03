@@ -4,6 +4,7 @@
 
 import { NextResponse } from "next/server";
 import { getSuperAdminAccessToken } from "@/lib/superadmin-auth-server";
+import { rejectCrossOriginMutation } from "@/lib/same-origin";
 
 function resolveApiBase(): string | null {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -31,13 +32,18 @@ function upstreamErrorMessage(payload: unknown, fallback: string): string {
 }
 
 export async function proxySuperAdminRequest(
-  _request: Request,
+  request: Request,
   upstreamPath: string,
   options: {
     method: string;
     body?: unknown;
   },
 ): Promise<NextResponse> {
+  const csrf = rejectCrossOriginMutation(request, options.method, {
+    expect: options.body !== undefined ? "json" : undefined,
+  });
+  if (csrf) return csrf;
+
   const token = await getSuperAdminAccessToken();
   if (!token) {
     return NextResponse.json(

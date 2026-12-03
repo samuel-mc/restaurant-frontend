@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAdminAccessToken } from "@/lib/auth-server";
 import { orderStatusRequestSchema } from "@/lib/validation/schemas";
 import { parseJsonBody } from "@/lib/validation/route";
+import { rejectCrossOriginMutation } from "@/lib/same-origin";
 
 type RouteContext = {
   params: Promise<{ uuid: string }>;
@@ -12,6 +13,9 @@ type RouteContext = {
  * PATCH /api/admin/orders/[uuid]/status
  */
 export async function PATCH(request: Request, context: RouteContext) {
+  const csrf = rejectCrossOriginMutation(request, "PATCH", { expect: "json" });
+  if (csrf) return csrf;
+
   const { uuid } = await context.params;
   const token = await getAdminAccessToken();
   if (!token) {

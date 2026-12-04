@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { landingFontVariables } from "@/lib/fonts";
 import { isQa } from "@/lib/app-env";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
@@ -22,17 +23,22 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  // Nonce de la CSP (lo genera src/proxy.ts). Leer headers() hace que todas
+  // las páginas se rendericen por petición, requisito para usar nonces.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="es" className={landingFontVariables} suppressHydrationWarning>
       <head>
         {/* THEME_BOOTSTRAP_SCRIPT es una constante estática de compilación (tema dark),
             sin datos de usuario; por eso se permite dangerouslySetInnerHTML. */}
         <script
+          nonce={nonce}
           /* eslint-disable-next-line react/no-danger */
           dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }}
         />

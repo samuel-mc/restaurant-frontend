@@ -3,7 +3,10 @@ import { StaffPinLogin } from "@/components/staff/staff-pin-login";
 import { TenantUnavailable } from "@/components/customer/tenant-unavailable";
 import { prettifyTenantSlug } from "@/lib/admin-nav";
 import { buildTenantPageMetadata } from "@/lib/tenant-metadata";
-import { getPublicRestaurantProfileOrNull } from "@/services/publicRestaurantQueries";
+import {
+  findPublicRestaurantProfile,
+  getPublicRestaurantProfileOrNull,
+} from "@/services/publicRestaurantQueries";
 import { getPublicActiveStaffDirectory } from "@/services/publicStaffQueries";
 import { getForwardedClientIpHeaders } from "@/lib/forwarded-client-ip";
 
@@ -32,7 +35,7 @@ export async function generateMetadata({
 
 export default async function StaffLoginPage({ params }: StaffLoginPageProps) {
   const { tenant } = await params;
-  const profile = await getPublicRestaurantProfileOrNull(tenant);
+  const profile = await findPublicRestaurantProfile(tenant);
   const restaurantName = profile?.name?.trim() || prettifyTenantSlug(tenant);
 
   if (!profile) {

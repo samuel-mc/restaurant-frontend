@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { ClipboardList } from "lucide-react";
 import { getMenuByTenant } from "@/services/menuService";
-import { getPublicRestaurantProfileOrNull } from "@/services/publicRestaurantQueries";
+import {
+  findPublicRestaurantProfile,
+  getPublicRestaurantProfileOrNull,
+} from "@/services/publicRestaurantQueries";
 import { ApiError } from "@/services/apiClient";
 import type { Product, RestaurantProfile } from "@/types/api";
 import { MenuView } from "@/components/customer/menu-view";
@@ -91,7 +94,7 @@ export default async function TenantMenuPage({
         ? rawT[0]
         : null;
 
-  const profile = await getPublicRestaurantProfileOrNull(tenant);
+  const profile = await findPublicRestaurantProfile(tenant);
   const restaurantName = profile?.name ?? prettifyTenantSlug(tenant);
 
   // TenantFilter 404 → perfil null (suspendido o inexistente).

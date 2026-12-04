@@ -10,7 +10,10 @@ import {
   resolveTenantSite,
 } from "@/lib/tenant-sites";
 import { getMenuByTenant } from "@/services/menuService";
-import { getPublicRestaurantProfileOrNull } from "@/services/publicRestaurantQueries";
+import {
+  findPublicRestaurantProfile,
+  getPublicRestaurantProfileOrNull,
+} from "@/services/publicRestaurantQueries";
 import type { Product } from "@/types/api";
 
 type TenantWebsitePageProps = {
@@ -70,7 +73,7 @@ export default async function TenantWebsitePage({
   params,
 }: TenantWebsitePageProps) {
   const { tenant } = await params;
-  const profile = await getPublicRestaurantProfileOrNull(tenant);
+  const profile = await findPublicRestaurantProfile(tenant);
   const restaurantName = profile?.name ?? prettifyTenantSlug(tenant);
 
   // Perfil null → tenant inexistente o suspendido (TenantFilter 404).

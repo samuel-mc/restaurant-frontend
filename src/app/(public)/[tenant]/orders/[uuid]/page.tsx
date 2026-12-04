@@ -7,7 +7,10 @@ import { OrderUnavailableState } from "@/components/customer/order-unavailable-s
 import { CustomerBrandHeader } from "@/components/customer/customer-brand-header";
 import { TenantUnavailable } from "@/components/customer/tenant-unavailable";
 import { buildTenantPageMetadata } from "@/lib/tenant-metadata";
-import { getPublicRestaurantProfileOrNull } from "@/services/publicRestaurantQueries";
+import {
+  findPublicRestaurantProfile,
+  getPublicRestaurantProfileOrNull,
+} from "@/services/publicRestaurantQueries";
 import { brandFromProfile } from "@/lib/menu-brand";
 import { prettifyTenantSlug } from "@/lib/tenant-sites";
 import type { Order } from "@/types/api";
@@ -93,7 +96,7 @@ export default async function OrderTrackingPage({
   const { tenant, uuid } = await params;
   const query = searchParams ? await searchParams : {};
   const token = Array.isArray(query.token) ? query.token[0] : query.token;
-  const profile = await getPublicRestaurantProfileOrNull(tenant);
+  const profile = await findPublicRestaurantProfile(tenant);
   const restaurantName = profile?.name?.trim() || prettifyTenantSlug(tenant);
 
   if (!profile) {

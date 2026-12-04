@@ -9,6 +9,7 @@ import {
 } from "@/lib/jwt-payload";
 import { isSameOriginRequest, looksLikeJwt } from "@/lib/same-origin";
 import { getSuperAdminAccessToken } from "@/lib/superadmin-auth-server";
+import { fetchUpstream } from "@/lib/upstream-fetch";
 
 type SessionBody = {
   token?: unknown;
@@ -68,18 +69,19 @@ export async function DELETE(request: Request) {
   if (token) {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
     if (apiUrl) {
-      try {
-        await fetch(`${apiUrl}/api/v1/auth/logout`, {
+      // Timeout corto y sin lanzar: la cookie se limpia aunque el backend no responda.
+      await fetchUpstream(
+        `${apiUrl}/api/v1/auth/logout`,
+        {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
             Accept: "application/json",
           },
           cache: "no-store",
-        });
-      } catch {
-        // Limpiamos cookie igual.
-      }
+        },
+        { timeoutMs: 5_000 },
+      );
     }
   }
 

@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { getAdminAccessToken } from "@/lib/auth-server";
 import { decodeJwtPayload } from "@/lib/jwt-payload";
 import { rejectCrossOriginMutation } from "@/lib/same-origin";
+import { fetchUpstream } from "@/lib/upstream-fetch";
 
 function resolveApiBase(): string | null {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -136,7 +137,7 @@ export async function proxyAdminRequest(
   const blocked = rejectIfImpersonationWrite(ctx.token, options.method, path);
   if (blocked) return blocked;
 
-  const upstream = await fetch(`${ctx.apiUrl}${path}`, {
+  const upstreamResult = await fetchUpstream(`${ctx.apiUrl}${path}`, {
     method: options.method,
     headers: {
       Accept: "application/json",
@@ -150,6 +151,10 @@ export async function proxyAdminRequest(
       options.body !== undefined ? JSON.stringify(options.body) : undefined,
     cache: "no-store",
   });
+
+  if (!upstreamResult.ok) return upstreamResult.response;
+
+  const upstream = upstreamResult.response;
 
   if (options.emptyResponse || upstream.status === 204) {
     if (!upstream.ok) {
@@ -217,7 +222,7 @@ export async function proxyAdminMultipart(
     );
   }
 
-  const upstream = await fetch(`${ctx.apiUrl}${path}`, {
+  const upstreamResult = await fetchUpstream(`${ctx.apiUrl}${path}`, {
     method,
     headers: {
       Accept: "application/json",
@@ -226,7 +231,11 @@ export async function proxyAdminMultipart(
     },
     body: formData,
     cache: "no-store",
-  });
+  }, { timeoutMs: 45_000 });
+
+  if (!upstreamResult.ok) return upstreamResult.response;
+
+  const upstream = upstreamResult.response;
 
   const payload = await upstream.json().catch(() => null);
   if (!upstream.ok) {
@@ -258,7 +267,7 @@ export async function proxyAdminBinaryDownload(
     ? upstreamPath
     : `/${upstreamPath}`;
 
-  const upstream = await fetch(`${ctx.apiUrl}${path}`, {
+  const upstreamResult = await fetchUpstream(`${ctx.apiUrl}${path}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${ctx.token}`,
@@ -266,6 +275,10 @@ export async function proxyAdminBinaryDownload(
     },
     cache: "no-store",
   });
+
+  if (!upstreamResult.ok) return upstreamResult.response;
+
+  const upstream = upstreamResult.response;
 
   if (!upstream.ok) {
     const payload = await upstream.json().catch(() => null);

@@ -9,6 +9,7 @@ import {
 } from "@/lib/jwt-payload";
 import { isSameOriginRequest, looksLikeJwt } from "@/lib/same-origin";
 import { forwardedClientIpHeadersFrom } from "@/lib/forwarded-client-ip";
+import { fetchUpstream } from "@/lib/upstream-fetch";
 
 type Body = {
   code?: unknown;
@@ -57,7 +58,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const upstream = await fetch(`${apiUrl}/api/v1/auth/impersonation/redeem`, {
+  const upstreamResult = await fetchUpstream(`${apiUrl}/api/v1/auth/impersonation/redeem`, {
     method: "POST",
     headers: {
       Accept: "application/json",
@@ -68,6 +69,10 @@ export async function POST(request: Request) {
     body: JSON.stringify({ code }),
     cache: "no-store",
   });
+
+  if (!upstreamResult.ok) return upstreamResult.response;
+
+  const upstream = upstreamResult.response;
 
   const payload = (await upstream.json().catch(() => null)) as {
     token?: string;

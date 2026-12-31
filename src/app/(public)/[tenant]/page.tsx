@@ -96,5 +96,8 @@ export default async function TenantWebsitePage({
 
   const products = await loadCatalog(tenant);
   const brand = buildLandingBrand(site, profile);
+  // Server Component: `Landing` sale de un registro estático por tenant y no se
+  // recrea entre renders del cliente, así que la regla no aplica aquí.
+  // eslint-disable-next-line react-hooks/static-components
   return <Landing brand={brand} products={products} />;
 }

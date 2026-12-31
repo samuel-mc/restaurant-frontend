@@ -7,6 +7,7 @@
  */
 
 import { Suspense, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const EXCHANGE_PATH = "/api/auth/impersonate";
@@ -142,12 +143,12 @@ function ImpersonateHandoff() {
       {error ? (
         <div className="max-w-sm space-y-3">
           <p className="text-sm font-medium text-red-300">{error}</p>
-          <a
+          <Link
             href="/admin/login"
             className="inline-block text-sm text-zinc-400 underline"
           >
             Ir al login
-          </a>
+          </Link>
         </div>
       ) : (
         <p className="text-sm text-zinc-400">Preparando sesión de soporte…</p>

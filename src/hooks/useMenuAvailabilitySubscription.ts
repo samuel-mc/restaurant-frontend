@@ -4,7 +4,7 @@
  * Suscripción STOMP/WebSocket al canal público de disponibilidad del menú (/topic/{tenantSlug}/menu-updates).
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Client, type IMessage, type IStompSocket } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { menuUpdatesTopic, resolveOrdersWsUrl } from "@/lib/ws";
@@ -52,7 +52,9 @@ export function useMenuAvailabilitySubscription({
   onAvailabilityChange,
 }: UseMenuAvailabilitySubscriptionOptions): void {
   const onAvailabilityChangeRef = useRef(onAvailabilityChange);
-  onAvailabilityChangeRef.current = onAvailabilityChange;
+  useLayoutEffect(() => {
+    onAvailabilityChangeRef.current = onAvailabilityChange;
+  });
 
   useEffect(() => {
     if (!enabled || !tenantSlug) return;

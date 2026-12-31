@@ -5,6 +5,7 @@ import { prettifyTenantSlug } from "@/lib/admin-nav";
 import { buildTenantPageMetadata } from "@/lib/tenant-metadata";
 import { getPublicRestaurantProfileOrNull } from "@/services/publicRestaurantQueries";
 import { getPublicActiveStaffDirectory } from "@/services/publicStaffQueries";
+import { getForwardedClientIpHeaders } from "@/lib/forwarded-client-ip";
 
 type StaffLoginPageProps = {
   params: Promise<{ tenant: string }>;
@@ -40,7 +41,10 @@ export default async function StaffLoginPage({ params }: StaffLoginPageProps) {
     );
   }
 
-  const directory = await getPublicActiveStaffDirectory(tenant);
+  const directory = await getPublicActiveStaffDirectory(
+    tenant,
+    await getForwardedClientIpHeaders(),
+  );
 
   return (
     <StaffPinLogin

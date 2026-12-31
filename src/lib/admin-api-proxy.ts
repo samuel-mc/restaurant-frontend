@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { getAdminAccessToken } from "@/lib/auth-server";
 import { decodeJwtPayload } from "@/lib/jwt-payload";
+import { rejectCrossOriginMutation } from "@/lib/same-origin";
 
 function resolveApiBase(): string | null {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -120,6 +121,11 @@ export async function proxyAdminRequest(
     emptyResponse?: boolean;
   },
 ): Promise<NextResponse> {
+  const csrf = rejectCrossOriginMutation(request, options.method, {
+    expect: options.body !== undefined ? "json" : undefined,
+  });
+  if (csrf) return csrf;
+
   const ctx = await requireAdminProxyContext(request);
   if (!ctx.ok) return ctx.response;
 
@@ -186,6 +192,11 @@ export async function proxyAdminMultipart(
   upstreamPath: string,
   method: "POST" | "PUT" = "POST",
 ): Promise<NextResponse> {
+  const csrf = rejectCrossOriginMutation(request, method, {
+    expect: "multipart",
+  });
+  if (csrf) return csrf;
+
   const ctx = await requireAdminProxyContext(request);
   if (!ctx.ok) return ctx.response;
 

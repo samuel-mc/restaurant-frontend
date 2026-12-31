@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   BASIC_MAX_PRODUCTS,
   BASIC_PRODUCT_LIMIT_UPGRADE_MESSAGE,
+  KITCHEN_PRO_REQUIRED_MESSAGE,
   basicImportWouldExceedMessage,
+  canUseKitchenMonitor,
   hasUnlimitedMenu,
   isPeriodExpired,
 } from "./subscription-plan";
@@ -34,5 +36,12 @@ describe("subscription-plan menu limits", () => {
     expect(basicImportWouldExceedMessage(18, 3)).toContain("18");
     expect(basicImportWouldExceedMessage(18, 3)).toContain("3");
     expect(basicImportWouldExceedMessage(18, 3)).toContain("20");
+  });
+
+  it("gates kitchen monitor to Pro with active payment", () => {
+    expect(canUseKitchenMonitor("BASIC", "ACTIVE")).toBe(false);
+    expect(canUseKitchenMonitor("PRO", "PENDING_PAYMENT")).toBe(false);
+    expect(canUseKitchenMonitor("PRO", "ACTIVE")).toBe(true);
+    expect(KITCHEN_PRO_REQUIRED_MESSAGE).toMatch(/Pro/i);
   });
 });

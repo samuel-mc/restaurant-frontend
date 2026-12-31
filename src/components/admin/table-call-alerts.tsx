@@ -67,12 +67,20 @@ export function TableCallAlerts({
   onDismiss,
   onDismissAll,
   inProgressCallId = null,
-  nowMs = Date.now(),
+  nowMs: nowMsProp,
   highlightedCallId = null,
   getPrimaryAction,
   onPrimaryAction,
 }: TableCallAlertsProps) {
   const [showAll, setShowAll] = useState(false);
+  // Reloj propio cuando el padre no provee `nowMs` (evita Date.now() en render).
+  const [fallbackNowMs, setFallbackNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (nowMsProp !== undefined) return;
+    const id = window.setInterval(() => setFallbackNowMs(Date.now()), 30_000);
+    return () => window.clearInterval(id);
+  }, [nowMsProp]);
+  const nowMs = nowMsProp ?? fallbackNowMs;
 
   useEffect(() => {
     const overflow =

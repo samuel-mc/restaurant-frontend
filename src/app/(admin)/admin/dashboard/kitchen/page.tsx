@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { RefreshCw } from "lucide-react";
 import { KitchenDashboard } from "@/components/admin/kitchen-dashboard";
+import { KitchenProGate } from "@/components/admin/kitchen-pro-gate";
 import { prettifyTenantSlug } from "@/lib/admin-nav";
 import { getAdminAccessToken } from "@/lib/auth-server";
 import {
@@ -11,6 +12,7 @@ import {
   normalizePanelRole,
   STAFF_LOGIN_PATH,
 } from "@/lib/jwt-payload";
+import { canUseKitchenMonitor } from "@/lib/subscription-plan";
 import { getActiveOrders } from "@/services/adminOrderQueries";
 import { getRestaurantProfile } from "@/services/adminRestaurantQueries";
 import { ApiError } from "@/services/apiClient";
@@ -64,21 +66,30 @@ export default async function AdminKitchenPage({
   const role = normalizePanelRole(extractRoleFromToken(token));
   const kdsMode = role === "COCINA";
   const fallbackName = prettifyTenantSlug(tenantSlug);
+  const canManageBilling = role === "OWNER" || role === "ADMIN";
 
   const query = await searchParams;
   const focusOrderUuid = parseOrderUuid(query.order);
 
   let initialOrders: Order[] = [];
   let loadError: string | null = null;
-  let profile: RestaurantProfile | null = null;
+  const profile: RestaurantProfile | null = await getRestaurantProfile(
+    tenantSlug,
+  ).catch(() => null);
+
+  if (
+    profile &&
+    !canUseKitchenMonitor(
+      profile.plan,
+      profile.paymentStatus,
+      profile.currentPeriodEnd,
+    )
+  ) {
+    return <KitchenProGate canManageBilling={canManageBilling} />;
+  }
 
   try {
-    const [orders, restaurantProfile] = await Promise.all([
-      getActiveOrders(tenantSlug),
-      getRestaurantProfile(tenantSlug).catch(() => null),
-    ]);
-    initialOrders = orders;
-    profile = restaurantProfile;
+    initialOrders = await getActiveOrders(tenantSlug);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       redirect(STAFF_LOGIN_PATH);
@@ -87,6 +98,13 @@ export default async function AdminKitchenPage({
       error instanceof ApiError
         ? error.message
         : "No pudimos cargar las comandas activas.";
+  }
+
+  if (
+    loadError &&
+    /suscripción Pro|Plan Pro vigente/i.test(loadError)
+  ) {
+    return <KitchenProGate canManageBilling={canManageBilling} />;
   }
 
   if (loadError) {

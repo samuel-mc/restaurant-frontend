@@ -17,6 +17,8 @@ import type {
 } from "@/types/api";
 import { toOrder } from "@/lib/order-mapper";
 import { resolveTenantSlug } from "@/lib/tenant";
+import { orderRequestSchema } from "@/lib/validation/schemas";
+import { assertValid } from "@/lib/validation/parse";
 import { apiClient, ApiError } from "@/services/apiClient";
 
 /**
@@ -99,7 +101,7 @@ export async function createOrder(
   }
 
   const slug = requireTenantSlug(tenantSlug);
-  const body = toOrderRequest(orderData);
+  const body = assertValid(orderRequestSchema, toOrderRequest(orderData), ORDERS_PATH);
 
   const response = await apiClient.post<OrderResponse>(ORDERS_PATH, body, {
     headers: { [TENANT_HEADER]: slug },
@@ -125,6 +127,9 @@ export async function createOrder(
 export async function getOrderByUuid(
   orderUuid: string,
   tenantSlug?: string | null,
+  trackingToken?: string | null,
+  /** Solo server-side: cabeceras de `getForwardedClientIpHeaders()`. */
+  extraHeaders: Record<string, string> = {},
 ): Promise<Order> {
   const uuid = orderUuid.trim();
   if (!uuid) {
@@ -137,9 +142,13 @@ export async function getOrderByUuid(
   }
 
   const slug = requireTenantSlug(tenantSlug, `${ORDERS_PATH}/${uuid}`);
+  const token = trackingToken?.trim();
+  const path = token
+    ? `${ORDERS_PATH}/${uuid}?token=${encodeURIComponent(token)}`
+    : `${ORDERS_PATH}/${uuid}`;
 
-  const response = await apiClient.get<OrderResponse>(`${ORDERS_PATH}/${uuid}`, {
-    headers: { [TENANT_HEADER]: slug },
+  const response = await apiClient.get<OrderResponse>(path, {
+    headers: { ...extraHeaders, [TENANT_HEADER]: slug },
     cache: "no-store",
   });
 

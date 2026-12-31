@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /**
  * El tenant ya activó el sitio (Pro / pago), pero la landing custom
  * aún no está registrada en el deploy.
@@ -31,12 +33,12 @@ export function SiteInProgress({
           equipo de PlatoListo la entregue.
         </p>
       </div>
-      <a
+      <Link
         href="/menu"
         className="rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-amber-500/25 transition-transform active:scale-95"
       >
         Ir al menú digital
-      </a>
+      </Link>
     </main>
   );
 }

@@ -2,6 +2,9 @@
   "name": "restaurant-frontend",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=20.9.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -16,13 +19,14 @@
     "@stomp/stompjs": "^7.3.0",
     "html-to-image": "^1.11.13",
     "lucide-react": "^1.25.0",
-    "next": "16.2.10",
+    "next": "16.5.0",
     "qrcode.react": "^4.2.0",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "recharts": "^3.9.2",
     "server-only": "^0.0.1",
     "sockjs-client": "^1.6.1",
+    "zod": "^4.4.3",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -35,7 +39,7 @@
     "autoprefixer": "^10.5.4",
     "babel-plugin-react-compiler": "1.0.0",
     "eslint": "^9",
-    "eslint-config-next": "16.2.10",
+    "eslint-config-next": "16.5.0",
     "postcss": "^8.5.19",
     "tailwindcss": "^4.3.3",
     "typescript": "^6.0.3",

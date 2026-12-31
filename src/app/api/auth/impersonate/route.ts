@@ -8,6 +8,7 @@ import {
   isTokenExpired,
 } from "@/lib/jwt-payload";
 import { isSameOriginRequest, looksLikeJwt } from "@/lib/same-origin";
+import { forwardedClientIpHeadersFrom } from "@/lib/forwarded-client-ip";
 
 type Body = {
   code?: unknown;
@@ -62,6 +63,7 @@ export async function POST(request: Request) {
       Accept: "application/json",
       "Content-Type": "application/json",
       "X-Tenant": tenantSlug,
+      ...forwardedClientIpHeadersFrom(request),
     },
     body: JSON.stringify({ code }),
     cache: "no-store",

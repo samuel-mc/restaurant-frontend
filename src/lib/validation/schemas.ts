@@ -9,6 +9,10 @@
 
 import { z } from "zod";
 
+// Sin compilación JIT: zod probaría `new Function`, que la CSP bloquea y
+// reportaría como violación en cada visita (la validación funciona igual).
+z.config({ jitless: true });
+
 /* -------------------------------------------------------------------------- */
 /* Helpers comunes                                                             */
 /* -------------------------------------------------------------------------- */

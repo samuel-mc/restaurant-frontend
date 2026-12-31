@@ -7,6 +7,12 @@ import {
   redirectIfRoleForbidden,
   STAFF_LOGIN_PATH,
 } from "@/lib/jwt-payload";
+import {
+  buildCsp,
+  cspHeaderName,
+  generateNonce,
+  resolveCspMode,
+} from "@/lib/csp";
 
 /**
  * Dominio raíz de la plataforma. En desarrollo se usa `localhost`; en producción
@@ -83,12 +89,54 @@ function clearAdminCookie(response: NextResponse): void {
   });
 }
 
+const CSP_MODE = resolveCspMode(process.env.CSP_MODE);
+
+/** Cabecera interna con el nonce de la petición (la lee `src/app/layout.tsx`). */
+export const NONCE_HEADER = "x-nonce";
+
+/**
+ * Envuelve el enrutamiento por tenant y añade la CSP con un nonce nuevo por
+ * petición. El nonce viaja en la petición (para que Next y el layout lo usen)
+ * y la política en la respuesta (para el navegador).
+ */
 export function proxy(request: NextRequest): NextResponse {
+  const requestHeaders = new Headers(request.headers);
+  // Nunca aceptar estas cabeceras del cliente.
+  requestHeaders.delete(TENANT_HEADER);
+  requestHeaders.delete(NONCE_HEADER);
+
+  let csp: { name: string; value: string } | null = null;
+  if (CSP_MODE !== "off") {
+    const nonce = generateNonce();
+    csp = {
+      name: cspHeaderName(CSP_MODE),
+      value: buildCsp({
+        nonce,
+        isDev: process.env.NODE_ENV === "development",
+        apiUrl: process.env.NEXT_PUBLIC_API_URL,
+        wsUrl: process.env.NEXT_PUBLIC_WS_URL,
+        upgradeInsecureRequests:
+          CSP_MODE === "enforce" && request.nextUrl.protocol === "https:",
+      }),
+    };
+    requestHeaders.set(NONCE_HEADER, nonce);
+    requestHeaders.set(csp.name, csp.value);
+  }
+
+  const response = routeRequest(request, requestHeaders);
+  if (csp) response.headers.set(csp.name, csp.value);
+  return response;
+}
+
+function routeRequest(
+  request: NextRequest,
+  requestHeaders: Headers,
+): NextResponse {
   const { pathname } = request.nextUrl;
 
   // Backoffice global: sin resolución de tenant ni cabecera x-tenant-slug.
   if (pathname === "/superadmin" || pathname.startsWith("/superadmin/")) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   const host = resolveRequestHost(request);
@@ -96,12 +144,11 @@ export function proxy(request: NextRequest): NextResponse {
 
   // Dominio principal (localhost / tusass.com): landing global de `(marketing)`.
   if (!subdomain) {
-    return NextResponse.next();
+    return NextResponse.next({ request: { headers: requestHeaders } });
   }
 
   // Propaga el tenant resuelto a los Server Components mediante una cabecera
   // interna. Imprescindible para la zona admin, cuyas rutas no llevan `[tenant]`.
-  const requestHeaders = new Headers(request.headers);
   requestHeaders.set(TENANT_HEADER, subdomain);
 
   // Zona privada: `/admin/*` ya vive en el route group `(admin)`.

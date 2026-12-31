@@ -10,6 +10,9 @@ export const BASIC_MAX_PRODUCTS = 20;
 export const BASIC_PRODUCT_LIMIT_UPGRADE_MESSAGE =
   `El Plan Básico permite hasta ${BASIC_MAX_PRODUCTS} platillos. Actualiza al Plan Pro para menú ilimitado.`;
 
+export const KITCHEN_PRO_REQUIRED_MESSAGE =
+  "El monitor de cocina está disponible solo con suscripción Pro vigente. Actualiza tu plan o canjea un cupón en Ajustes.";
+
 /** Banner cuando el inventario supera el tope del menú público (p. ej. tras un downgrade). */
 export function basicProductOverLimitMessage(currentCount: number): string {
   return (
@@ -79,6 +82,15 @@ export function canUseProServiceModules(
   currentPeriodEnd?: string | null,
 ): boolean {
   return hasUnlimitedMenu(plan, paymentStatus, currentPeriodEnd);
+}
+
+/** Monitor de cocina (KDS): mismo entitlement que pedidos en vivo. */
+export function canUseKitchenMonitor(
+  plan: string | null | undefined,
+  paymentStatus: string | null | undefined,
+  currentPeriodEnd?: string | null,
+): boolean {
+  return canUseProServiceModules(plan, paymentStatus, currentPeriodEnd);
 }
 
 /** @deprecated Preferir {@link canUseProServiceModules}. */

@@ -4,7 +4,7 @@
  * Monitor en vivo de cocina/caja (Kanban de comandas).
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Keyboard } from "lucide-react";
 import type { Order, OrderItem, OrderItemStatus, OrderPaymentMethod, OrderStatus } from "@/types/api";
@@ -305,14 +305,16 @@ export function KitchenDashboard({
   const connectionRef = useRef(connection);
   const closingRef = useRef(closing);
   const reviewGateRef = useRef(reviewGate);
-  focusStatusRef.current = focusStatus;
-  selectedUuidRef.current = selectedUuid;
-  statusUndoRef.current = statusUndo;
-  closeTargetRef.current = closeTarget;
-  updatingUuidRef.current = updatingUuid;
-  connectionRef.current = connection;
-  closingRef.current = closing;
-  reviewGateRef.current = reviewGate;
+  useLayoutEffect(() => {
+    focusStatusRef.current = focusStatus;
+    selectedUuidRef.current = selectedUuid;
+    statusUndoRef.current = statusUndo;
+    closeTargetRef.current = closeTarget;
+    updatingUuidRef.current = updatingUuid;
+    connectionRef.current = connection;
+    closingRef.current = closing;
+    reviewGateRef.current = reviewGate;
+  });
 
   const actionsLocked = connection === "disconnected";
   const mutationsLive = !actionsLocked;
@@ -631,7 +633,9 @@ export function KitchenDashboard({
   }, [orders]);
 
   const focusOrders = grouped[focusStatus] ?? [];
-  focusOrdersRef.current = focusOrders;
+  useLayoutEffect(() => {
+    focusOrdersRef.current = focusOrders;
+  });
   const focusOrderIds = focusOrders.map((order) => order.uuid).join(",");
 
   const overdueCounts = useMemo(() => {
@@ -733,8 +737,10 @@ export function KitchenDashboard({
 
   const handleAdvanceRef = useRef(handleAdvance);
   const handleUndoAdvanceRef = useRef(handleUndoAdvance);
-  handleAdvanceRef.current = handleAdvance;
-  handleUndoAdvanceRef.current = handleUndoAdvance;
+  useLayoutEffect(() => {
+    handleAdvanceRef.current = handleAdvance;
+    handleUndoAdvanceRef.current = handleUndoAdvance;
+  });
 
   useEffect(() => {
     function isTypingTarget(target: EventTarget | null): boolean {

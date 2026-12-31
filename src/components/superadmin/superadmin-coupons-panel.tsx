@@ -236,7 +236,8 @@ export function SuperAdminCouponsPanel({
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }
 
-  const nowMs = Date.now();
+  // Ventana de riesgo en días: basta con la hora de montaje.
+  const [nowMs] = useState(() => Date.now());
 
   const filterCounts = useMemo(() => {
     let active = 0;

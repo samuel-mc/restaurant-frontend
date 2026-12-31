@@ -5,7 +5,7 @@
  * (admin dialogs and customer cart sheet).
  */
 
-import { useEffect, useRef, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -32,8 +32,10 @@ export function useModalFocusTrap({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onEscapeRef = useRef(onEscape);
   const escapeEnabledRef = useRef(escapeEnabled);
-  onEscapeRef.current = onEscape;
-  escapeEnabledRef.current = escapeEnabled;
+  useLayoutEffect(() => {
+    onEscapeRef.current = onEscape;
+    escapeEnabledRef.current = escapeEnabled;
+  });
 
   useEffect(() => {
     if (!open) return;

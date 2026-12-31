@@ -37,6 +37,13 @@ export function getAdminErrorMessage(
     if (error.status === 429) {
       return "Demasiados intentos. Espera un momento e inténtalo de nuevo.";
     }
+    if (error.status === 503 || error.status === 504) {
+      // El BFF ya redacta estos mensajes para el usuario (servidor iniciando,
+      // o aviso de verificar si una escritura alcanzó a guardarse).
+      const msg = error.message?.trim();
+      if (msg && !isTechnicalApiMessage(msg)) return msg;
+      return "El servidor está iniciando. Inténtalo de nuevo en unos segundos.";
+    }
     if (error.status >= 500) {
       return "El servidor no respondió bien. Inténtalo de nuevo en unos segundos.";
     }

@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { getSuperAdminAccessToken } from "@/lib/superadmin-auth-server";
 import { rejectCrossOriginMutation } from "@/lib/same-origin";
+import { fetchUpstream } from "@/lib/upstream-fetch";
 
 function resolveApiBase(): string | null {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -64,7 +65,7 @@ export async function proxySuperAdminRequest(
     ? upstreamPath
     : `/${upstreamPath}`;
 
-  const upstream = await fetch(`${apiUrl}${path}`, {
+  const upstreamResult = await fetchUpstream(`${apiUrl}${path}`, {
     method: options.method,
     headers: {
       Accept: "application/json",
@@ -77,6 +78,10 @@ export async function proxySuperAdminRequest(
       options.body !== undefined ? JSON.stringify(options.body) : undefined,
     cache: "no-store",
   });
+
+  if (!upstreamResult.ok) return upstreamResult.response;
+
+  const upstream = upstreamResult.response;
 
   const payload = await upstream.json().catch(() => null);
   if (!upstream.ok) {

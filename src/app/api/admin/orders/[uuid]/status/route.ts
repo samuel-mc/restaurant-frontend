@@ -3,6 +3,7 @@ import { getAdminAccessToken } from "@/lib/auth-server";
 import { orderStatusRequestSchema } from "@/lib/validation/schemas";
 import { parseJsonBody } from "@/lib/validation/route";
 import { rejectCrossOriginMutation } from "@/lib/same-origin";
+import { fetchUpstream } from "@/lib/upstream-fetch";
 
 type RouteContext = {
   params: Promise<{ uuid: string }>;
@@ -48,7 +49,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     );
   }
 
-  const upstream = await fetch(
+  const upstreamResult = await fetchUpstream(
     `${apiUrl}/api/v1/admin/orders/${uuid}/status`,
     {
       method: "PATCH",
@@ -62,6 +63,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       cache: "no-store",
     },
   );
+
+  if (!upstreamResult.ok) return upstreamResult.response;
+
+  const upstream = upstreamResult.response;
 
   const payload = await upstream.json().catch(() => null);
   if (!upstream.ok) {

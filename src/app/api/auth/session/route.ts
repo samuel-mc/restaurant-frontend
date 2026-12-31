@@ -9,6 +9,7 @@ import {
   isTokenExpired,
 } from "@/lib/jwt-payload";
 import { isSameOriginRequest, looksLikeJwt } from "@/lib/same-origin";
+import { fetchUpstream } from "@/lib/upstream-fetch";
 
 type SessionBody = {
   token?: unknown;
@@ -76,8 +77,10 @@ export async function DELETE(request: Request) {
         request.headers.get("x-tenant-slug")?.trim() ||
         request.headers.get("X-Tenant")?.trim() ||
         "";
-      try {
-        await fetch(`${apiUrl}/api/v1/auth/logout`, {
+      // Timeout corto y sin lanzar: la cookie se limpia aunque el backend no responda.
+      await fetchUpstream(
+        `${apiUrl}/api/v1/auth/logout`,
+        {
           method: "POST",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -85,10 +88,9 @@ export async function DELETE(request: Request) {
             ...(tenantSlug ? { "X-Tenant": tenantSlug } : {}),
           },
           cache: "no-store",
-        });
-      } catch {
-        // Seguimos limpiando la cookie aunque el backend no responda.
-      }
+        },
+        { timeoutMs: 5_000 },
+      );
     }
   }
 

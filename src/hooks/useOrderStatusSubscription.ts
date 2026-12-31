@@ -7,7 +7,7 @@
  * backoff automático si el usuario pierde señal.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Client, type IMessage, type IStompSocket } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import type { Order, OrderResponse } from "@/types/api";
@@ -47,8 +47,10 @@ export function useOrderStatusSubscription({
 }: UseOrderStatusSubscriptionOptions): void {
   const onUpdateRef = useRef(onUpdate);
   const onConnectionChangeRef = useRef(onConnectionChange);
-  onUpdateRef.current = onUpdate;
-  onConnectionChangeRef.current = onConnectionChange;
+  useLayoutEffect(() => {
+    onUpdateRef.current = onUpdate;
+    onConnectionChangeRef.current = onConnectionChange;
+  });
 
   useEffect(() => {
     if (!enabled || !orderUuid) return;

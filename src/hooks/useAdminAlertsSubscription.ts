@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { Client, type IMessage } from "@stomp/stompjs";
 import SockJS from "sockjs-client";
 import { adminAlertsTopic, resolveOrdersWsUrl } from "@/lib/ws";
@@ -20,7 +20,9 @@ export function useAdminAlertsSubscription({
   enabled = true,
 }: UseAdminAlertsSubscriptionOptions) {
   const onAlertRef = useRef(onCriticalAlert);
-  onAlertRef.current = onCriticalAlert;
+  useLayoutEffect(() => {
+    onAlertRef.current = onCriticalAlert;
+  });
 
   useEffect(() => {
     if (!enabled || !tenantSlug?.trim()) return;

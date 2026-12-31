@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 /**
  * Estado cuando el restaurante aún no tiene website institucional creado.
  * Los sitios se crean bajo demanda (onboarding / admin settings).
@@ -31,12 +33,12 @@ export function SiteNotCreated({
           administración.
         </p>
       </div>
-      <a
+      <Link
         href="/menu"
         className="rounded-full bg-amber-500 px-6 py-3 text-sm font-semibold text-white shadow-sm shadow-amber-500/25 transition-transform active:scale-95"
       >
         Ir al menú digital
-      </a>
+      </Link>
     </main>
   );
 }

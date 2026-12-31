@@ -7,6 +7,7 @@ import { NextResponse } from "next/server";
 import { getAdminAccessToken } from "@/lib/auth-server";
 import { isTokenExpired } from "@/lib/jwt-payload";
 import { isSameOriginRequest } from "@/lib/same-origin";
+import { fetchUpstream } from "@/lib/upstream-fetch";
 
 function resolveApiBase(): string | null {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
@@ -51,23 +52,17 @@ export async function GET(request: Request) {
     );
   }
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(`${apiUrl}/api/v1/admin/ws-ticket`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${sessionJwt}`,
-        "X-Tenant": tenantSlug,
-        Accept: "application/json",
-      },
-      cache: "no-store",
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "No se pudo contactar al servidor." },
-      { status: 502 },
-    );
-  }
+  const upstreamResult = await fetchUpstream(`${apiUrl}/api/v1/admin/ws-ticket`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${sessionJwt}`,
+      "X-Tenant": tenantSlug,
+      Accept: "application/json",
+    },
+    cache: "no-store",
+  });
+  if (!upstreamResult.ok) return upstreamResult.response;
+  const upstream = upstreamResult.response;
 
   if (!upstream.ok) {
     let message = "No se pudo emitir el ticket WebSocket.";

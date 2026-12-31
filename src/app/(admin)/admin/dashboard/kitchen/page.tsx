@@ -73,21 +73,22 @@ export default async function AdminKitchenPage({
 
   let initialOrders: Order[] = [];
   let loadError: string | null = null;
-  let profile: RestaurantProfile | null = null;
+  const profile: RestaurantProfile | null = await getRestaurantProfile(
+    tenantSlug,
+  ).catch(() => null);
+
+  if (
+    profile &&
+    !canUseKitchenMonitor(
+      profile.plan,
+      profile.paymentStatus,
+      profile.currentPeriodEnd,
+    )
+  ) {
+    return <KitchenProGate canManageBilling={canManageBilling} />;
+  }
 
   try {
-    profile = await getRestaurantProfile(tenantSlug).catch(() => null);
-    if (
-      profile &&
-      !canUseKitchenMonitor(
-        profile.plan,
-        profile.paymentStatus,
-        profile.currentPeriodEnd,
-      )
-    ) {
-      return <KitchenProGate canManageBilling={canManageBilling} />;
-    }
-
     initialOrders = await getActiveOrders(tenantSlug);
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {

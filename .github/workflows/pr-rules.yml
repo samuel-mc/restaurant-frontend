@@ -1,0 +1,51 @@
+name: Reglas del PR
+
+on:
+  pull_request:
+    branches: [main, develop]
+    # "edited" cubre cambios de título y de rama base.
+    types: [opened, edited, reopened, synchronize]
+
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  pr-rules:
+    name: Rama y título del PR
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Los datos del PR llegan por variables de entorno, nunca interpolados
+      # en el script: un título malicioso podría ejecutar código.
+      - name: Validar rama de origen, destino y título
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          fail=0
+          types='feat|fix|chore|refactor|docs|test|ci|perf|build|style|revert'
+
+          if [[ "$BASE" == "main" ]]; then
+            if [[ "$HEAD_REPO" != "$REPO" ]] || ! [[ "$HEAD" =~ ^(develop|(release|hotfix)/.+)$ ]]; then
+              echo "::error::A main solo se integran develop, release/* o hotfix/*. Cambia la base de este PR a develop."
+              fail=1
+            fi
+          elif ! [[ "$HEAD" =~ ^(main|($types|release|hotfix)/.+)$ ]]; then
+            echo "::error::La rama '$HEAD' no sigue el formato tipo/descripcion-corta (por ejemplo feat/carrito-compras)."
+            fail=1
+          fi
+
+          conventional="^($types)(\([^)]+\))?!?: .+"
+          release='^Release v[0-9]+\.[0-9]+\.[0-9]+'
+          if ! [[ "$TITLE" =~ $conventional ]] && ! { [[ "$BASE" == "main" ]] && [[ "$TITLE" =~ $release ]]; }; then
+            echo "::error::El título debe ser 'tipo: descripción' (por ejemplo 'feat: agrega carrito') o 'Release vX.Y.Z' si va a main."
+            fail=1
+          fi
+
+          exit "$fail"

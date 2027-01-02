@@ -55,3 +55,7 @@ B2B_Landing/
 .opencode/
 DESIGN.md
 public/brand/.gitkeep
+
+# local tooling (Archify diagrams, Claude skills lock)
+/.archify/
+/skills-lock.json
